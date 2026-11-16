@@ -47,8 +47,8 @@
  *     font_size: 16               # px
  *     text_align: left            # left | center | right | justify
  *     text: Bitte erst eintreten wenn der Raum frei ist
- *     show_when: belegt           # immer | status that all rooms must have
- *                                 # (closed rooms are skipped)
+ *     show_when: immer            # optional: always visible; without it the
+ *                                 # banner appears once no room is free
  *   info_box:                     # text box 1
  *     entity: input_text.hinweis
  *     font_size: 18               # px
@@ -98,7 +98,8 @@ const I18N = {
     alignJustify: 'Justified',
     editorShowWhen: 'Show banner when',
     showWhenAlways: 'Always show',
-    editorShowWhenHint: 'The banner only appears once all rooms have this status. Closed rooms are skipped, except when "Closed" is selected.',
+    showWhenNoneFree: 'No room free',
+    editorShowWhenHint: 'The banner appears as soon as no room is free, whatever status the rooms have instead. The emergency exit does not count.',
     sectionInfoBox: 'Text box 1',
     sectionInfoBox2: 'Text box 2 (image and text)',
     editorInfoBox2Hint: 'Image left, text right, same as the warning banner. Leave the image path empty for text only. The block is hidden when the entity state is empty.',
@@ -181,7 +182,8 @@ const I18N = {
     alignJustify: 'Blockb\u00fcndig',
     editorShowWhen: 'Banner anzeigen bei',
     showWhenAlways: 'Dauerhaft anzeigen',
-    editorShowWhenHint: 'Das Banner erscheint erst, wenn alle Räume diesen Status haben. Geschlossene Räume werden dabei übersprungen, außer bei „Geschlossen“.',
+    showWhenNoneFree: 'Kein Raum frei',
+    editorShowWhenHint: 'Das Banner erscheint, sobald kein Raum mehr frei ist, egal ob die Räume belegt, nicht besetzt, reserviert oder geschlossen sind. Der Notausgang zählt nicht mit.',
     sectionInfoBox: 'Textfeld 1',
     sectionInfoBox2: 'Textfeld 2 (Bild und Text)',
     editorInfoBox2Hint: 'Bild links, Text rechts, wie beim Warnhinweis. Bildpfad leer lassen für reinen Text. Ist der Zustand der Entität leer, wird der Block ausgeblendet.',
@@ -409,8 +411,6 @@ class LutarymRoomStatusCard extends HTMLElement {
         });
       }
     }
-    const sw = config.warning_banner?.show_when;
-    if (typeof sw === 'string' && own(ALT_EN, sw)) alte.push(`warning_banner.show_when: ${sw} → ${ALT_EN[sw]}`);
     if (alte.length) {
       warneEinmal(`Englische Einstellungen aus der Originalkarte werden ignoriert. Bitte umbenennen: ${alte.join(', ')}`);
     }
@@ -1091,17 +1091,14 @@ class LutarymRoomStatusCard extends HTMLElement {
   _updateWarningBanner() {
     const sr  = this.shadowRoot;
     const cfg = this._config.warning_banner || {};
-    const showWhen = cfg.show_when || 'belegt';
-
-    // "immer" shows the banner permanently. Any other value shows it only when
-    // every room carries that status. Closed rooms are skipped, so they neither
-    // block nor trigger the banner; with "geschlossen" selected this means all
-    // rooms are closed. At least one room must carry the status, otherwise a
-    // card whose rooms are all closed would show the banner.
+    // "immer" shows the banner permanently. Otherwise it appears as soon as
+    // no room is free, whatever status the rooms have instead (belegt, nicht
+    // besetzt, reserviert or geschlossen, also mixed). The emergency exit does
+    // not count. Status values saved by earlier versions, e.g. "belegt", act
+    // the same way.
     const status = this._rooms().filter(r => !r.is_exit).map(r => this._roomStatus(r));
-    const sichtbar = !!cfg.enabled && (showWhen === 'immer' ||
-      (status.includes(showWhen) &&
-       status.every(s => s === showWhen || s === 'geschlossen')));
+    const sichtbar = !!cfg.enabled && (normStatus(cfg.show_when) === 'immer' ||
+      (status.length > 0 && !status.includes('frei')));
 
     this._renderBanner(
       sr.getElementById('warning-banner'),
@@ -1860,15 +1857,13 @@ class LutarymRoomStatusCardEditor extends HTMLElement {
       form.appendChild(this._stringRow(t(hass, 'editorWarningText'), 'warning_banner.text', wb.text || DEFAULT_WARNING_TEXT, DEFAULT_WARNING_TEXT));
       this._alignRows('warning_banner', ALIGN_VALUES.includes(wb.text_align) ? wb.text_align : 'left')
         .forEach(el => form.appendChild(el));
+      // "Kein Raum frei" is the default and removes show_when from the config.
       form.appendChild(this._selectRow(
-        t(hass, 'editorShowWhen'), 'warning_banner.show_when', wb.show_when || 'belegt',
+        t(hass, 'editorShowWhen'), 'warning_banner.show_when',
+        normStatus(wb.show_when) === 'immer' ? 'immer' : '',
         [
-          { value: 'immer',         label: t(hass, 'showWhenAlways') },
-          { value: 'belegt',        label: t(hass, 'statusOccupied') },
-          { value: 'nicht besetzt', label: t(hass, 'statusAppointment') },
-          { value: 'frei',          label: t(hass, 'statusFree') },
-          { value: 'reserviert',    label: t(hass, 'statusReserved') },
-          { value: 'geschlossen',   label: t(hass, 'statusClosed') },
+          { value: '',      label: t(hass, 'showWhenNoneFree') },
+          { value: 'immer', label: t(hass, 'showWhenAlways') },
         ],
       ));
       const showWhenHint = document.createElement('div');

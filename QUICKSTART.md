@@ -64,7 +64,6 @@ warning_banner:
   enabled: true
   image_path: /local/Stop.png
   text: Bitte erst eintreten wenn der Raum frei ist
-  show_when: belegt
 ```
 
 ## 5️⃣ Testen
@@ -72,7 +71,7 @@ warning_banner:
 - Klicke auf den Raum → Popup öffnet sich
 - Wähle einen Status aus
 - Schaue, wie sich die Farben ändern
-- Sind alle Räume belegt, sollte das Warning Banner sichtbar sein (geschlossene Räume zählen nicht mit)
+- Ist kein Raum mehr frei, sollte das Warning Banner sichtbar sein
 
 ## 🎨 Personalisieren
 

@@ -2,7 +2,7 @@
 
 Eine **Lovelace Custom Card für Home Assistant**: eine Büro-Grundriss-Karte, die bis zu 4 Räume um einen zentralen Flur herum zeigt. Jeder Raum ist farbig nach Status gekennzeichnet (belegt / nicht besetzt / frei / reserviert / geschlossen), mit einem animierten Pfeil, der zum nächsten freien Raum zeigt, einer Personenfigur im Flur wenn irgendein Raum aktiv ist, und einem Popup zum Status-Wechsel.
 
-**Neu:** Warning Banner zur Anzeige von Warnsignalen (z.B. STOP-Schild), wenn alle Räume belegt sind!
+**Neu:** Warning Banner zur Anzeige von Warnsignalen (z.B. STOP-Schild), sobald kein Raum mehr frei ist!
 
 ## Features
 
@@ -72,7 +72,6 @@ warning_banner:
   enabled: true
   image_path: /local/Stop.png
   text: Bitte erst eintreten wenn der Raum frei ist
-  show_when: belegt
 ```
 
 ## Konfigurationsreferenz
@@ -102,13 +101,13 @@ hin.
 | `font_size` | number | `16` | Schriftgröße des Warntextes in px |
 | `text_align` | string | `left` | Ausrichtung: `left`, `center`, `right`, `justify` |
 | `text` | string | `Bitte erst eintreten...` | Warntext |
-| `show_when` | string | `belegt` | `immer` für Daueranzeige, sonst der Status, den alle Räume haben müssen. Geschlossene Räume werden übersprungen |
+| `show_when` | string | leer | `immer` für Daueranzeige. Ohne Wert erscheint das Banner, sobald kein Raum mehr frei ist |
 
 ### Höhe des Raumplans
 
 Der Raumplan hat eine feste Höhe und verändert sich nicht, wenn Warnhinweis oder
-Textfeld ein- und ausgeblendet werden. Die Räume bleiben also auch bei
-`show_when: belegt` bei jedem Statuswechsel gleich groß.
+Textfeld ein- und ausgeblendet werden. Die Räume bleiben also bei jedem
+Statuswechsel gleich groß.
 
 ```yaml
 room_height: 300
@@ -272,8 +271,7 @@ geschlossen an und nennt Entität und Wert in der Browserkonsole (F12).
 ## Umstieg von der englischen Originalkarte
 
 Die englischen Werte der Originalkarte werden nicht mehr gelesen. In
-`status_labels`, `status_show_wayfinding` und `warning_banner.show_when` bitte
-umbenennen:
+`status_labels` und `status_show_wayfinding` bitte umbenennen:
 
 | Original | Deutsch |
 |----------|---------|
@@ -309,26 +307,25 @@ Die Card kann vollständig im Lovelace-Editor visuell konfiguriert werden:
 
 ## Warning Banner Beispiele
 
-### Nur warnen, wenn alle Räume belegt sind:
+### Warnen, sobald kein Raum mehr frei ist:
 ```yaml
 warning_banner:
   enabled: true
   image_path: /local/Stop.png
-  text: Bitte warten, alle Räume sind belegt
-  show_when: belegt
+  text: Bitte warten, kein Raum ist frei
 ```
-Das Banner erscheint erst, wenn alle Räume den gewählten Status haben.
-Geschlossene Räume werden dabei übersprungen:
+Das Banner erscheint, sobald kein Raum mehr frei ist. Welchen Status die Räume
+stattdessen haben, spielt keine Rolle. Der Notausgang zählt nicht mit:
 
 | Raum 1 | Raum 2 | Raum 3 | Banner |
 |--------|--------|--------|--------|
 | belegt | frei | geschlossen | nein |
 | belegt | belegt | frei | nein |
+| belegt | reserviert | nicht besetzt | ja |
 | belegt | belegt | geschlossen | ja |
-| belegt | belegt | belegt | ja |
-| geschlossen | geschlossen | geschlossen | nein |
+| geschlossen | geschlossen | geschlossen | ja |
 
-Mit `show_when: geschlossen` erscheint das Banner, wenn alle Räume geschlossen sind.
+Werte früherer Versionen wie `show_when: belegt` wirken genauso.
 
 ### Stopschild dauerhaft anzeigen:
 ```yaml
@@ -342,15 +339,6 @@ warning_banner:
   show_when: immer
 ```
 Mit `immer` bleibt das Schild sichtbar, unabhängig vom Status der Räume.
-
-### Warnung, wenn alle Räume nicht besetzt sind:
-```yaml
-warning_banner:
-  enabled: true
-  image_path: /local/Warning.png
-  text: Derzeit ist kein Raum besetzt
-  show_when: nicht besetzt
-```
 
 ### Textfeld unter dem Banner:
 ```yaml
