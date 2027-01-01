@@ -1,4 +1,4 @@
-# Room Status by Lutarym (Deutsche Version)
+# Room Status by Lutarym
 
 ![Vorschau der Karte mit Beispieldaten](docs/preview.png)
 
@@ -25,7 +25,7 @@ Eine **Lovelace Custom Card für Home Assistant**: eine Büro-Grundriss-Karte, d
 1. HACS → Frontend → **⋮** → Custom repositories
 2. Repository URL eintragen: `https://github.com/Lutarym/ha-lutarym-room-entrace`
 3. Kategorie: **Dashboard**
-4. "Room Status by Lutarym (Deutsch)" installieren
+4. "Room Status by Lutarym" installieren
 5. Home Assistant neu laden (Browser-Cache leeren!)
 
 ## Manuelle Installation
