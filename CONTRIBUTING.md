@@ -36,7 +36,7 @@ Diese Version ist auf **Deutsch**. Bitte nutze deutsche Variablennamen und Komme
 
 ## Lizenz
 
-Mit dem Beitrag stimmst du zu, dass dein Code unter der MIT-Lizenz veröffentlicht wird.
+Mit dem Beitrag stimmst du zu, dass dein Code unter der GPL-3.0 veröffentlicht wird.
 
 ---
 
