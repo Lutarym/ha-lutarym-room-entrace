@@ -1,5 +1,7 @@
 # Room Status by Lutarym (Deutsche Version)
 
+![Vorschau der Karte mit Beispieldaten](docs/preview.png)
+
 Eine **Lovelace Custom Card für Home Assistant**: eine Büro-Grundriss-Karte, die bis zu 4 Räume um einen zentralen Flur herum zeigt. Jeder Raum ist farbig nach Status gekennzeichnet (belegt / nicht besetzt / frei / reserviert / geschlossen), mit einem animierten Pfeil, der zum nächsten freien Raum zeigt, einer Personenfigur im Flur wenn irgendein Raum aktiv ist, und einem Popup zum Status-Wechsel.
 
 **Neu:** Warning Banner zur Anzeige von Warnsignalen (z.B. STOP-Schild), sobald kein Raum mehr frei ist!
