@@ -7,7 +7,7 @@ Folge diesen Schritten um die Card schnell zum Laufen zu bringen:
 ### Option A: HACS (empfohlen)
 ```
 HACS → Frontend → ⋮ → Custom repositories
-URL: https://github.com/Lutarym/ha-lutarym-room-entrace
+URL: https://github.com/Lutarym/Room-Status-by-Lutarym
 Kategorie: Dashboard
 → Installieren
 ```
